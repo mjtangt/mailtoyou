@@ -1,0 +1,36 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B0F14" />
+      <stop offset="1" stop-color="#0F1621" />
+    </linearGradient>
+    <linearGradient id="accent" x1="200" y1="180" x2="1000" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2AD1C9" />
+      <stop offset="1" stop-color="#6EE7F0" />
+    </linearGradient>
+    <filter id="shadow" x="0" y="0" width="1200" height="630" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="8" stdDeviation="24" flood-color="#000000" flood-opacity="0.35" />
+    </filter>
+  </defs>
+
+  <rect width="1200" height="630" rx="48" fill="url(#bg)" />
+
+  <g filter="url(#shadow)">
+    <rect x="180" y="150" width="840" height="330" rx="40" fill="#0B1118" stroke="url(#accent)" stroke-width="3" />
+  </g>
+
+  <rect x="260" y="220" width="360" height="220" rx="28" fill="#0F1621" stroke="url(#accent)" stroke-width="3" />
+  <path d="M272 240L440 355L608 240" stroke="url(#accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M272 406L356 350" stroke="#2AD1C9" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round" />
+  <path d="M608 406L524 350" stroke="#2AD1C9" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round" />
+
+  <text x="650" y="285" font-family="'Space Grotesk', 'Inter', Arial, sans-serif" font-size="54" font-weight="600" fill="#E6F6F7">
+    MailToYou
+  </text>
+  <text x="650" y="345" font-family="'IBM Plex Mono', 'Inter', Arial, sans-serif" font-size="22" letter-spacing="3" fill="#6EE7F0">
+    TEMPORARY EMAIL SERVICE
+  </text>
+  <text x="650" y="395" font-family="'Inter', Arial, sans-serif" font-size="22" fill="#9BB5B8">
+    Instant inbox · 7-day retention · No signup
+  </text>
+</svg>

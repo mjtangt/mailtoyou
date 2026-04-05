@@ -1,0 +1,10 @@
+name = "m2u-inbound-email"
+main = "worker.js"
+compatibility_date = "2026-04-04"
+
+[vars]
+INBOUND_API_URL = "https://api.m2u.io/v1/inbound"
+WORKER_HTTP_TIMEOUT_MS = "8000"
+
+# Set secret before deploy:
+# npx wrangler secret put INBOUND_API_KEY

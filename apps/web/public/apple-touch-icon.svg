@@ -1,0 +1,13 @@
+<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad" x1="0" y1="0" x2="180" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2AD1C9" />
+      <stop offset="1" stop-color="#6EE7F0" />
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="156" height="156" rx="40" fill="#0B0F14" stroke="url(#grad)" stroke-width="4" />
+  <path d="M52 70C52 67.7909 53.7909 66 56 66H124C126.209 66 128 67.7909 128 70V114C128 116.209 126.209 118 124 118H56C53.7909 118 52 116.209 52 114V70Z" fill="#0F1621" stroke="url(#grad)" stroke-width="3" />
+  <path d="M55 73L90 97L125 73" stroke="url(#grad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M55 111L77 95" stroke="#2AD1C9" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round" />
+  <path d="M125 111L103 95" stroke="#2AD1C9" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round" />
+</svg>

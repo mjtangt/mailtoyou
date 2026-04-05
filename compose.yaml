@@ -1,0 +1,144 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: m2u-postgres
+    environment:
+      POSTGRES_DB: m2u
+      POSTGRES_USER: m2u
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-m2u}
+    volumes:
+      - m2u_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U m2u"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  redis:
+    image: redis:7-alpine
+    container_name: m2u-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  db-init:
+    image: postgres:17-alpine
+    container_name: m2u-db-init
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-m2u}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./sql:/sql:ro
+    command: |
+      sh -c "
+      psql -h postgres -U m2u -d m2u -f /sql/schema.sql &&
+      psql -h postgres -U m2u -d m2u -f /sql/seed.sql &&
+      echo 'Database initialized successfully'
+      "
+    networks:
+      - backend
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: m2u-api
+    environment:
+      NODE_ENV: production
+      WEB_ORIGIN: ${WEB_ORIGIN}
+      API_BASE_URL: ${API_BASE_URL}
+      DATABASE_URL: postgres://m2u:${POSTGRES_PASSWORD:-m2u}@postgres:5432/m2u
+      REDIS_URL: redis://redis:6379
+      INBOUND_API_KEY: ${INBOUND_API_KEY}
+      SEED_DOMAINS: ${SEED_DOMAINS}
+      MAILBOX_TTL_DAYS: ${MAILBOX_TTL_DAYS:-7}
+      EMAIL_TTL_HOURS: ${EMAIL_TTL_HOURS:-24}
+      AUTO_LIMIT_PER_MIN: ${AUTO_LIMIT_PER_MIN:-30}
+      CUSTOM_LIMIT_PER_MIN: ${CUSTOM_LIMIT_PER_MIN:-5}
+      AUTO_LIMIT_PER_DAY: ${AUTO_LIMIT_PER_DAY:-20}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY}
+      TURNSTILE_BYPASS: ${TURNSTILE_BYPASS:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-loopback,linklocal,uniquelocal}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:3001:3001"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - backend
+      - frontend
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+        NEXT_PUBLIC_ANALYTICS_SCRIPT_URL: ${NEXT_PUBLIC_ANALYTICS_SCRIPT_URL:-}
+        NEXT_PUBLIC_ANALYTICS_WEBSITE_ID: ${NEXT_PUBLIC_ANALYTICS_WEBSITE_ID:-}
+    container_name: m2u-web
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3002:3002"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3002/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - frontend
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+networks:
+  backend:
+  frontend:
+
+volumes:
+  m2u_pgdata:
